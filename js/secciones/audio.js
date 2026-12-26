@@ -2,10 +2,12 @@
 // Página «Escuchar» y lectura en voz alta de la guía con las voces del dispositivo.
 const speech = window.speechSynthesis;
 const MAX_SPOKEN = 220; // Algunas voces se cortan con frases muy largas.
-const player = { playing: false, summary: false, single: false, chapter: -1, blocks: [], index: 0, turn: 0 };
+const track = $('#track');
+const player = { playing: false, summary: false, single: false, chapter: -1, blocks: [], index: 0, turn: 0, recording: null };
 
 function audioPage() {
-  const own = window.AUDIOS || [];
+  const own = window.AUDIOS.filter(audio => !audio.capitulo);
+  const credits = window.AUDIOS.map(audio => audio.credito).filter(Boolean).join(' ');
   const recordings = own.map(({ titulo, nota, archivo }) => `<div class="recording">
     <h3>${escapeHtml(titulo)}</h3><p class="muted small">${escapeHtml(nota)}</p>
     <audio controls preload="none" src="${escapeHtml(archivo)}"></audio></div>`).join('');
@@ -15,7 +17,7 @@ function audioPage() {
         <article class="card topic-card"><h3>Resumen</h3><p>Solo lo imprescindible: el apartado «Para recordar» de cada capítulo, seguido.</p>${button('Escuchar resumen', 'listen-summary')}</article>
         <article class="card topic-card"><h3>Historia</h3><p>Los conceptos clave dentro de un proyecto ficticio: una VPN para diez mil personas.</p>${button('Escuchar historia', 'listen-story')}</article>
       </div>
-      <p class="fineprint">Usa las voces de tu dispositivo, así que el sonido cambia de un navegador a otro. En el móvil, mantén la pantalla encendida.</p>`
+      <p class="fineprint">El temario y el resumen usan las voces de tu dispositivo, así que el sonido cambia de un navegador a otro. En el móvil, mantén la pantalla encendida. ${escapeHtml(credits)}</p>`
     : '<div class="card">Este navegador no permite la lectura en voz alta. Prueba con Edge, Chrome o Safari.</div>';
   return `${heading('Escuchar', 'Repasa el temario en audio mientras caminas o descansas la vista.')}
     ${reading}
@@ -105,7 +107,26 @@ function speakNext() {
 }
 
 function loadSpoken(i, summary) {
-  Object.assign(player, { chapter: i, summary, blocks: spokenBlocks(i, summary), index: 0 });
+  const recording = !summary && window.AUDIOS.find(audio => audio.capitulo === chapters[i].id);
+  Object.assign(player, { chapter: i, summary, blocks: spokenBlocks(i, summary), index: 0, recording: recording ? recording.archivo : null });
+}
+
+// Usa la grabación del capítulo si existe; si no, la voz del dispositivo.
+function startPlaying() {
+  player.playing = true;
+  if (!player.recording) {
+    speakNext();
+    return;
+  }
+  const { recording } = player;
+  if (track.getAttribute('src') !== recording) track.src = recording;
+  track.defaultPlaybackRate = track.playbackRate = Number($('#speed').value);
+  track.play().catch(error => {
+    if (error.name === 'AbortError' || player.recording !== recording) return;
+    player.recording = null;
+    speakNext();
+  });
+  updatePlayer();
 }
 
 function nextSpokenChapter() {
@@ -114,8 +135,8 @@ function nextSpokenChapter() {
     if (!blocks.length) continue;
     finder.value = '';
     readChapter(i);
-    Object.assign(player, { chapter: i, blocks, index: 0 });
-    speakNext();
+    loadSpoken(i, player.summary);
+    startPlaying();
     return;
   }
   endAudio();
@@ -128,30 +149,36 @@ function endAudio() {
 
 function playAudio(summary, single = false) {
   const same = player.chapter === currentChapter && player.summary === summary && player.index < player.blocks.length;
-  if (!same) loadSpoken(currentChapter, summary);
-  player.playing = true;
+  if (!same) {
+    pauseAudio(); // Corta lo que esté sonando antes de cambiar.
+    loadSpoken(currentChapter, summary);
+  }
   player.single = single || (same && player.single); // La historia se detiene al terminar; el temario continúa.
   if (!player.blocks.length) nextSpokenChapter();
-  else speakNext();
+  else startPlaying();
 }
 
 function pauseAudio() {
   player.turn++;
   player.playing = false;
   speech?.cancel();
+  track.pause();
   updatePlayer();
 }
 
 function stopAudio() {
   pauseAudio();
-  Object.assign(player, { chapter: -1, blocks: [], index: 0 });
+  Object.assign(player, { chapter: -1, blocks: [], index: 0, recording: null });
+  track.removeAttribute('src');
+  track.load();
   updatePlayer();
 }
 
 function updatePlayer() {
   $('#play-all').textContent = player.playing && !player.summary ? 'Pausar' : 'Escuchar capítulo';
   $('#play-summary').textContent = player.playing && player.summary ? 'Pausar' : 'Escuchar resumen';
-  $('#play-status').textContent = player.blocks.length
+  track.hidden = !player.recording;
+  $('#play-status').textContent = player.blocks.length && !player.recording
     ? `Capítulo ${player.chapter + 1} · ${Math.round(player.index / player.blocks.length * 100)} %`
     : '';
 }
@@ -167,7 +194,22 @@ if (speech) {
   $('#player').hidden = false;
   $('#play-all').addEventListener('click', () => player.playing && !player.summary ? pauseAudio() : playAudio(false));
   $('#play-summary').addEventListener('click', () => player.playing && player.summary ? pauseAudio() : playAudio(true));
-  $('#speed').addEventListener('change', () => { if (player.playing) speakNext(); });
-  book.addEventListener('close', stopAudio);
+  $('#speed').addEventListener('change', () => {
+    if (player.recording) track.playbackRate = Number($('#speed').value);
+    else if (player.playing) speakNext();
+  });
+  // Mantiene el botón de la guía al día cuando se usan los controles propios del audio.
+  const syncTrack = () => {
+    if (!player.recording) return;
+    player.playing = !track.paused;
+    updatePlayer();
+  };
+  track.addEventListener('play', syncTrack);
+  track.addEventListener('pause', syncTrack);
+  track.addEventListener('ended', () => {
+    if (player.single) endAudio();
+    else nextSpokenChapter();
+  });
+  book.addEventListener('close', () => { if (!book.open) stopAudio(); }); // El aviso puede llegar con la guía ya reabierta.
   window.addEventListener('pagehide', stopAudio);
 }

@@ -44,6 +44,6 @@ La sección «Escuchar» lee la guía con las voces del dispositivo. Para añadi
 
 1. Sube a NotebookLM los archivos de la carpeta `notebooklm`.
 2. Genera el audio en español y descárgalo.
-3. Guárdalo en `audio/` y añade su línea en `datos/audios.js`.
+3. Guárdalo en `audio/` y añade su línea en `datos/audios.js`. Con `capitulo`, el audio sustituye a la voz del dispositivo en ese capítulo.
 
 Si cambias la guía, ejecuta `node herramientas/exportar-guia.js` para actualizar los textos.

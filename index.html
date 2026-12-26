@@ -67,7 +67,8 @@
 <button type="button" class="btn secondary" id="play-all">Escuchar capítulo</button>
 <button type="button" class="btn secondary" id="play-summary">Escuchar resumen</button>
 <label>Velocidad <select id="speed"><option value="0.8">0,8×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label>
-<span id="play-status" class="small muted"></span></div>
+<span id="play-status" class="small muted"></span>
+<audio id="track" controls preload="none" aria-label="Grabación del capítulo" hidden></audio></div>
 <div id="reader">
 <aside id="contents"><input type="search" id="find" placeholder="Buscar en la guía…" aria-label="Buscar en la guía"><div id="hits" aria-live="polite"></div><div id="toc"></div></aside><div id="paper" tabindex="0"></div></div></dialog>
 
