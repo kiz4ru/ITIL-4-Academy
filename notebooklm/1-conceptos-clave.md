@@ -1,0 +1,187 @@
+# 1. El examen y cómo usar esta guía
+
+Este libro cubre el temario completo de ITIL 4 Foundation en español. Sigue el orden del programa oficial de PeopleCert, versión 4.2.0 de marzo de 2025.
+
+## Formato del examen
+
+- Preguntas | 40, con cuatro opciones y una sola correcta
+- Tiempo | 60 minutos. Puede haber un 25 % adicional (75 minutos en total) si te examinas en un idioma que no es el tuyo ni el de tu trabajo
+- Aprobado | 26 aciertos (65 %)
+- Penalización | Ninguna. Contesta siempre, aunque dudes
+- Material | A libro cerrado, sin apuntes
+- Nivel | 9 preguntas de recordar (nivel 1 de Bloom) y 31 de comprender (nivel 2)
+
+## Los cuatro tipos de pregunta
+
+- Estándar. Un enunciado y cuatro opciones.
+
+- Palabra omitida. Una frase con un hueco [?] que hay que completar.
+
+- Lista. Cuatro afirmaciones numeradas, de las que dos son correctas. Las opciones son parejas, como «1 y 3». Nunca se formula en negativo.
+
+- Negativa. Pregunta qué NO es cierto. Es excepcional.
+
+## El temario oficial, en español
+
+- 1. Conceptos clave de la gestión de servicios | Qué se evalúa: Definiciones de servicio, utilidad, garantía, cliente, usuario, patrocinador y gestión de servicios. Creación de valor: coste, valor, organización, resultado, salida y riesgo. Relaciones: oferta, provisión, consumo y gestión de la relación | Puntos: 5
+- 2. Principios guía | Qué se evalúa: Naturaleza, uso e interacción de los principios, y aplicación de cada uno de los siete | Puntos: 6
+- 3. Cuatro dimensiones | Qué se evalúa: Organizaciones y personas, información y tecnología, socios y proveedores, flujos de valor y procesos | Puntos: 2
+- 4. Sistema de valor del servicio | Qué se evalúa: Propósito y componentes | Puntos: 1
+- 5. Cadena de valor del servicio | Qué se evalúa: Cómo se interconecta y apoya a los flujos de valor (1 punto). Propósito de las seis actividades (1 punto) | Puntos: 2
+- 6. Propósito y términos de 15 prácticas | Qué se evalúa: Propósito de las 15 prácticas (5 puntos). Definiciones de activo de TI, evento, elemento de configuración, cambio, incidencia, problema y error conocido (2 puntos) | Puntos: 7
+- 7. Siete prácticas en detalle | Qué se evalúa: Mejora continua y su modelo, habilitación del cambio, incidencias, problemas, solicitudes de servicio, mesa de servicio y niveles de servicio | Puntos: 17
+
+Dónde está la nota: Las prácticas suman 24 de los 40 puntos. Si vas justo de tiempo, asegura primero los capítulos 9 a 16 y los principios guía.
+
+## Cómo estudiar con este libro
+
+- Lee un capítulo y cierra la guía. Explica en voz alta las definiciones destacadas.
+
+- Abre las preguntas de «Comprueba que lo sabes» sin mirar atrás.
+
+- Pulsa «Practicar el bloque» al final del capítulo.
+
+- Reserva los tres exámenes completos para los días 9, 11 y 13 del plan. Si los haces antes, pierden valor como medida.
+
+Sobre la redacción: Las definiciones están redactadas con palabras propias y conservan los matices que se preguntan. El libro oficial está protegido por derechos de autor y no se reproduce aquí. La traducción del examen puede usar otros nombres para algunos términos: el glosario recoge las variantes.
+
+# 2. Servicio, valor, utilidad y garantía
+
+Todo ITIL 4 gira en torno a una idea: el valor no se entrega ya hecho, se crea en colaboración.
+
+## Gestión de servicios
+
+Gestión de servicios: Conjunto de capacidades organizativas especializadas que permiten aportar valor a los clientes en forma de servicios.
+
+Para desarrollar esas capacidades hay que entender tres cosas: en qué consiste el valor, quiénes intervienen y cómo los servicios hacen posible ese valor.
+
+## Valor
+
+Valor: Beneficios, utilidad e importancia que alguien percibe en algo.
+
+La palabra importante es percibe. El valor es subjetivo: un mismo informe puede ser imprescindible para dirección e irrelevante para soporte. Antes se pensaba que el proveedor producía el valor y el cliente lo recibía. ITIL 4 habla de cocreación: proveedor, consumidor y otras partes interesadas lo generan juntos.
+
+## Producto y servicio
+
+Servicio: Medio para hacer posible la cocreación de valor. Facilita los resultados que el cliente quiere conseguir, sin que este tenga que gestionar determinados costes y riesgos.
+
+Producto: Configuración de recursos de una organización, diseñada para ofrecer valor a un consumidor.
+
+Los servicios se apoyan en productos. El consumidor suele ver solo una parte del producto. Por ejemplo, en una tienda en línea ve la página de compra, pero no las bases de datos ni al equipo que la mantiene.
+
+En el examen: La definición de servicio tiene tres piezas: cocreación de valor, resultados que quiere el cliente y ausencia de gestión de costes y riesgos específicos. Descarta las opciones que digan que el servicio elimina todos los costes o todos los riesgos.
+
+## Salida y resultado
+
+- Salida | Qué es: Entregable tangible o intangible de una actividad | Ejemplo: copias de seguridad: El archivo de copia y su informe
+- Resultado | Qué es: Lo que consigue una parte interesada gracias a una o varias salidas | Ejemplo: copias de seguridad: El negocio vuelve a facturar tras una avería
+
+El proveedor produce salidas para ayudar a que el consumidor logre resultados. Una copia que no se puede restaurar es una salida, pero no lleva al resultado.
+
+## Costes
+
+Coste: Cantidad de dinero que se gasta en una actividad o un recurso concretos.
+
+Desde el punto de vista del consumidor hay dos tipos:
+
+- Costes que el servicio elimina. Personal, servidores o licencias que ya no tiene que mantener.
+
+- Costes que el servicio impone. La cuota, la formación, la conexión de red o el tiempo de gestión.
+
+## Riesgos
+
+Riesgo: Posible suceso que podría causar daños o pérdidas, o dificultar el logro de los objetivos. También puede entenderse como incertidumbre sobre el resultado.
+
+También aquí hay riesgos eliminados (que falle tu propio servidor) y riesgos impuestos (que el proveedor cierre o sufra una brecha). El proveedor gestiona riesgos concretos en nombre del consumidor, y este ayuda a reducirlos de tres maneras:
+
+- Participa en la definición de los requisitos y de los resultados esperados.
+
+- Comunica con claridad sus restricciones y sus factores críticos de éxito.
+
+- Da al proveedor el acceso que necesita a sus recursos.
+
+El balance del valor: Un servicio aporta valor cuando sus efectos positivos superan a los negativos. Suma los resultados facilitados y los costes y riesgos eliminados. Resta los resultados perjudicados y los costes y riesgos impuestos.
+
+## Utilidad y garantía
+
+- Pregunta | Utilidad: ¿Qué hace el servicio? | Garantía: ¿Cómo funciona el servicio?
+- Definición | Utilidad: Funcionalidad que ofrece un producto o servicio para cubrir una necesidad concreta | Garantía: Seguridad de que un producto o servicio cumplirá los requisitos acordados
+- Fórmula | Utilidad: Apto para el propósito | Garantía: Apto para el uso
+- Condición | Utilidad: Mejora el desempeño del consumidor o elimina una restricción | Garantía: Ofrece niveles adecuados de disponibilidad, capacidad, seguridad y continuidad
+
+Hacen falta las dos. Una aplicación que calcula bien las nóminas pero está caída el día de pago tiene utilidad y carece de garantía. Otra muy rápida que no calcula el impuesto necesario tiene garantía, pero no utilidad.
+
+Pregunta: Comprueba que lo sabes: ¿una app que admite 10 usuarios cuando se acordaron 100 falla en utilidad o en garantía?
+Respuesta: En garantía. La función existe, pero la capacidad no cumple lo acordado.
+
+Pregunta: Comprueba que lo sabes: ¿quién decide si un servicio aporta valor?
+Respuesta: Quien lo percibe. Depende del punto de vista de cada parte interesada, no solo del proveedor.
+
+## Para recordar
+
+- El valor se percibe y se cocrea.
+
+- La salida es lo que se entrega. El resultado es lo que se consigue.
+
+- Utilidad es apto para el propósito. Garantía es apto para el uso.
+
+- Un servicio quita costes y riesgos específicos, y a la vez puede introducir otros.
+
+# 3. Partes interesadas y relaciones de servicio
+
+Quién decide, quién usa, quién paga y cómo cooperan proveedor y consumidor.
+
+## Organización
+
+Organización: Persona o grupo de personas con funciones propias, y con las responsabilidades, la autoridad y las relaciones necesarias para lograr sus objetivos.
+
+Puede ser una sola persona, un equipo, una empresa o una red de empresas. Una misma organización puede ser proveedora en una relación y consumidora en otra. El proveedor puede ser externo o formar parte de la misma empresa que el consumidor.
+
+## Los tres roles del consumidor
+
+- Cliente | Qué hace: Define los requisitos de un servicio y asume la responsabilidad de los resultados de su consumo | Pista en el enunciado: «requisitos», «resultados»
+- Usuario | Qué hace: Utiliza los servicios | Pista en el enunciado: «utiliza», «en su trabajo diario»
+- Patrocinador | Qué hace: Autoriza el presupuesto para consumir el servicio | Pista en el enunciado: «presupuesto», «aprueba el gasto»
+
+Ejemplo. Una empresa contrata telefonía móvil. La responsable de comunicaciones define qué cobertura y tarifas hacen falta: es la cliente. El director financiero aprueba el gasto: es el patrocinador. El equipo comercial llama con los móviles: son usuarios. Si una persona contrata un móvil para sí misma, reúne los tres roles.
+
+Distinguir los roles importa porque cada uno puede tener expectativas distintas, incluso opuestas, sobre lo que es valioso.
+
+## Otras partes interesadas
+
+El valor también afecta a accionistas, empleados, socios, proveedores, reguladores y la sociedad. Un servicio puede aportar al personal experiencia y desarrollo profesional, o a una organización benéfica, donaciones.
+
+## Oferta de servicio
+
+Oferta de servicio: Descripción formal de uno o varios servicios, pensada para las necesidades de un grupo de consumidores. Puede incluir bienes, acceso a recursos y acciones de servicio.
+
+- Bienes | Qué ocurre: La propiedad pasa al consumidor, que se hace responsable de su uso futuro | Ejemplo: Un teléfono vendido con el contrato
+- Acceso a recursos | Qué ocurre: La propiedad sigue siendo del proveedor. El acceso se concede en condiciones y plazos acordados | Ejemplo: Uso de la red móvil o de almacenamiento en la nube
+- Acciones de servicio | Qué ocurre: Las realiza el proveedor para cubrir una necesidad | Ejemplo: Atención al usuario, instalación o reparación
+
+Con los mismos productos se pueden crear ofertas distintas. Por ejemplo, un programa puede ofrecerse gratis con funciones limitadas o de pago con soporte.
+
+## Relación de servicio
+
+Es la cooperación entre un proveedor y un consumidor. Reúne tres tipos de actividad:
+
+- Provisión del servicio | Quién: Proveedor | Qué incluye: Gestionar los recursos configurados para prestar el servicio, dar acceso a los usuarios, realizar las acciones acordadas, gestionar los niveles y mejorar. También puede suministrar bienes
+- Consumo del servicio | Quién: Consumidor | Qué incluye: Gestionar los recursos propios necesarios para usar el servicio, utilizar los del proveedor y solicitar acciones. También puede recibir bienes
+- Gestión de la relación de servicio | Quién: Ambos | Qué incluye: Actividades conjuntas para asegurar una cocreación continua de valor, a partir de las ofertas acordadas y disponibles
+
+Las relaciones se encadenan. Cuando una empresa consume un servicio, obtiene recursos nuevos o modifica los que tiene, y con ellos puede prestar sus propios servicios. Así, una empresa de comercio electrónico es consumidora de un proveedor de nube y proveedora de sus compradores.
+
+En el examen: Si la actividad la realizan las dos partes conjuntamente, es gestión de la relación. Si el enunciado habla de los recursos del consumidor, es consumo. Si habla de los recursos del proveedor, es provisión.
+
+Pregunta: Comprueba que lo sabes: una operadora presta un rúter que sigue siendo suyo. ¿Es un bien o acceso a un recurso?
+Respuesta: Acceso a un recurso. No se transfiere la propiedad.
+
+## Para recordar
+
+- Cliente: requisitos y resultados. Usuario: utiliza. Patrocinador: presupuesto.
+
+- Una persona puede tener varios roles.
+
+- Oferta = bienes + acceso a recursos + acciones de servicio, en cualquier combinación.
+
+- Relación = provisión + consumo + gestión conjunta.
