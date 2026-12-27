@@ -178,6 +178,7 @@ function updatePlayer() {
   $('#play-all').textContent = player.playing && !player.summary ? 'Pausar' : 'Escuchar capítulo';
   $('#play-summary').textContent = player.playing && player.summary ? 'Pausar' : 'Escuchar resumen';
   track.hidden = !player.recording;
+  $('#player').classList.toggle('active', player.blocks.length > 0);
   $('#play-status').textContent = player.blocks.length && !player.recording
     ? `Capítulo ${player.chapter + 1} · ${Math.round(player.index / player.blocks.length * 100)} %`
     : '';
@@ -186,7 +187,7 @@ function updatePlayer() {
 async function listen(kind) {
   const summary = kind === 'summary';
   await openBook({ summary: 'valor', story: 'historia' }[kind]);
-  if (book.open) playAudio(summary, kind === 'story');
+  if (route === 'guia') playAudio(summary, kind === 'story');
 }
 
 if (speech) {
@@ -210,6 +211,5 @@ if (speech) {
     if (player.single) endAudio();
     else nextSpokenChapter();
   });
-  book.addEventListener('close', () => { if (!book.open) stopAudio(); }); // El aviso puede llegar con la guía ya reabierta.
   window.addEventListener('pagehide', stopAudio);
 }

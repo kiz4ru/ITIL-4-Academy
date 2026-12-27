@@ -1,14 +1,18 @@
 'use strict';
-// Lector de la guía. El contenido solo se descarga al abrirla por primera vez.
+// Página de la guía. El contenido solo se descarga al abrirla por primera vez.
 const book = $('#book');
 const paper = $('#paper');
 const finder = $('#find');
+const contents = $('#contents');
+const narrow = window.matchMedia('(max-width: 900px)'); // Mismo límite que en la hoja de estilos.
 const GUIDE_FILES = ['1-fundamentos', '2-marco', '3-practicas', '4-repaso'];
 const SEARCH_LIMIT = 2;
 let chapters = [];
 let chapterTexts = [];
 let currentChapter = 0;
 let guideRequest = null;
+let guideReturn = null; // Vista y posición desde las que se abrió la guía.
+const returnLabels = { quiz: 'Volver a la pregunta', result: 'Volver al resultado', mapa: 'Volver al mapa' };
 
 const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -48,9 +52,41 @@ async function openBook(chapterId) {
   }
   const index = chapters.findIndex(chapter => chapter.id === (chapterId || data.chapter));
   finder.value = '';
-  if (!book.open) book.showModal();
+  toggleContents(false);
+  showGuide();
   readChapter(Math.max(0, index));
-  paper.focus();
+  window.scrollTo(0, 0);
+  paper.focus({ preventScroll: true });
+}
+
+function showGuide() {
+  if (route === 'guia') return;
+  guideReturn = painted ? { route, scroll: window.scrollY } : null;
+  route = 'guia';
+  if (location.hash !== '#guia') location.hash = 'guia';
+  render();
+  const label = returnLabels[guideReturn?.route];
+  $('#closebook').hidden = !label;
+  $('#closebook').textContent = label || '';
+}
+
+// En pantallas estrechas el índice se pliega para dejar sitio al texto.
+function toggleContents(open) {
+  contents.classList.toggle('open', open);
+  $('#toc-toggle').setAttribute('aria-expanded', open);
+}
+
+function scrollToReader() {
+  const reader = $('#reader');
+  if (reader.getBoundingClientRect().top < 0) reader.scrollIntoView(); // Respeta el alto de la cabecera fija.
+}
+
+function revealActiveChapter() {
+  const active = $('#toc .on');
+  if (!active || narrow.matches) return;
+  const { top, bottom } = active.getBoundingClientRect();
+  const box = contents.getBoundingClientRect();
+  if (top < box.top || bottom > box.bottom) contents.scrollTop += top - box.top - box.height / 2;
 }
 
 function articleHtml(i) {
@@ -93,6 +129,7 @@ function readChapter(i, searching = false) {
     ? plural(visible.length, 'capítulo con coincidencias', 'capítulos con coincidencias')
     : `${data.read.length} de ${chapters.length} capítulos leídos`;
   $('#toc').innerHTML = tableOfContents(visible, active);
+  if (active != null) $('#toc-toggle').textContent = `Índice · Capítulo ${active + 1} de ${chapters.length}`;
   if (active == null) {
     paper.innerHTML = '<p>Sin resultados. Prueba con «cambio», «SLA» o «garantía».</p>';
     return;
@@ -108,13 +145,26 @@ function readChapter(i, searching = false) {
     wrapper.className = 'table-wrap';
     table.replaceWith(wrapper);
     wrapper.append(table);
+    labelCells(table);
   });
-  paper.scrollTop = 0;
-  if (term) highlight(term);
-  if (!searching) $('#toc .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  // Al buscar en el móvil no se mueve la página: el buscador debe seguir a la vista.
+  const move = !searching || !narrow.matches;
+  if (move) scrollToReader();
+  if (term) highlight(term, move);
+  if (!searching) revealActiveChapter();
 }
 
-function highlight(term) {
+// En el móvil cada fila se muestra como una ficha y necesita el nombre de sus columnas.
+function labelCells(table) {
+  const heads = [...table.querySelectorAll('thead th')].map(cell => cell.textContent);
+  if (heads.length < 3) return;
+  table.classList.add('wide-table');
+  table.querySelectorAll('tbody tr').forEach(row => {
+    [...row.cells].forEach((cell, i) => { if (i && heads[i]) cell.dataset.label = heads[i]; });
+  });
+}
+
+function highlight(term, move) {
   const walker = document.createTreeWalker(paper.querySelector('article'), NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -140,15 +190,15 @@ function highlight(term) {
   if (!first) return;
   const fold = first.closest('details');
   if (fold) fold.open = true;
-  paper.scrollTop = first.getBoundingClientRect().top - paper.getBoundingClientRect().top - 80;
+  if (move) window.scrollTo(0, first.getBoundingClientRect().top + window.scrollY - 120);
 }
 
 function toggleRead(id) {
   data.read = data.read.includes(id) ? data.read.filter(x => x !== id) : [...data.read, id];
   save();
-  const scroll = paper.scrollTop;
+  const scroll = window.scrollY;
   readChapter(currentChapter);
-  paper.scrollTop = scroll;
+  window.scrollTo(0, scroll);
   paper.querySelector('[data-read]').focus({ preventScroll: true });
 }
 
@@ -158,21 +208,24 @@ finder.addEventListener('input', () => {
   searchDelay = setTimeout(() => readChapter(currentChapter, true), 150);
 });
 
-// Se atiende antes que el gestor general para cerrar el libro al empezar a practicar.
 book.addEventListener('click', event => {
   const target = event.target.closest('button');
   if (!target) return;
   if (target.dataset.index != null) {
     stopAudio();
+    toggleContents(false);
     readChapter(Number(target.dataset.index));
+    paper.focus({ preventScroll: true });
   } else if (target.dataset.read) toggleRead(target.dataset.read);
-  else if (target.dataset.act?.startsWith('chapter-')) book.close();
 });
-$('#closebook').addEventListener('click', () => book.close());
+$('#tomap').insertAdjacentHTML('afterbegin', icon('map'));
+$('#printdoc').insertAdjacentHTML('afterbegin', icon('print'));
+$('#closebook').addEventListener('click', () => history.back());
+$('#toc-toggle').addEventListener('click', () => toggleContents(!contents.classList.contains('open')));
 
 $('#printdoc').addEventListener('click', () => {
   paper.innerHTML = chapters.map((_, i) => articleHtml(i)).join('');
   paper.querySelectorAll('details').forEach(el => { el.open = true; });
   window.print();
 });
-window.addEventListener('afterprint', () => { if (book.open) readChapter(currentChapter); });
+window.addEventListener('afterprint', () => { if (route === 'guia') readChapter(currentChapter); });
