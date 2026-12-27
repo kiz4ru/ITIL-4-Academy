@@ -6,6 +6,7 @@ const finder = $('#find');
 const contents = $('#contents');
 const narrow = window.matchMedia('(max-width: 900px)'); // Mismo límite que en la hoja de estilos.
 const GUIDE_FILES = ['1-fundamentos', '2-marco', '3-practicas', '4-repaso'];
+const FILE_VERSION = new URL(document.currentScript.src).search; // La misma «?v=…» que lleva este archivo en index.html.
 const SEARCH_LIMIT = 2;
 let chapters = [];
 let chapterTexts = [];
@@ -28,7 +29,7 @@ function loadScript(src) {
 }
 
 function loadGuide() {
-  guideRequest ??= Promise.all(GUIDE_FILES.map(name => loadScript(`datos/guia/${name}.js`))).then(() => {
+  guideRequest ??= Promise.all(GUIDE_FILES.map(name => loadScript(`datos/guia/${name}.js${FILE_VERSION}`))).then(() => {
     chapters = window.GUIA;
     const parser = new DOMParser();
     chapterTexts = chapters.map(({ titulo, html }) =>

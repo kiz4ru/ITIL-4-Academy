@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { currentVersion, withVersion } = require('./version');
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -25,10 +26,12 @@ for (const file of [...code, ...content]) {
     problems.push(`${file}: ${error.message}`);
   }
 }
-const linked = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(match => match[1]);
+const linked = [...html.matchAll(/<script defer src="([^"?]+)/g)].map(match => match[1]);
 linked.forEach(file => check(fs.existsSync(path.join(root, file)), `index.html enlaza ${file}, que no existe`));
 [...code, ...content].filter(file => !file.startsWith('datos/guia/'))
   .forEach(file => check(linked.includes(file), `${file} no está enlazado en index.html`));
+
+check(withVersion(html, currentVersion()) === html, 'La versión de index.html no está al día. Ejecuta: node herramientas/version.js');
 
 // Seguridad: la política de contenido bloquea todo esto, así que tampoco funcionaría.
 const policy = html.match(/Content-Security-Policy" content="([^"]+)"/)?.[1] || '';

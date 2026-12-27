@@ -25,6 +25,7 @@ Guía de estudio y simulacros de ITIL 4 Foundation en español. Abre `index.html
 | `js/secciones/` | Una vista por archivo |
 | `datos/mapa.js` | Historia y árbol de conceptos del mapa mental |
 | `datos/audios.js` | Lista de audios propios que se muestran en «Escuchar» |
+| `herramientas/version.js` | Actualiza la versión de los archivos en `index.html` |
 | `herramientas/verificar.js` | Comprobaciones antes de publicar |
 | `js/app.js` | Navegación y acciones de los botones |
 
@@ -54,7 +55,8 @@ Si cambias la guía, ejecuta `node herramientas/exportar-guia.js` para actualiza
 
 ## Antes de publicar
 
-Ejecuta `node herramientas/verificar.js`. Revisa la sintaxis, las preguntas, los enlaces entre archivos, los audios, el progreso guardado y las reglas de seguridad.
+1. Ejecuta `node herramientas/version.js`. Cambia el `?v=…` de `index.html` para que el navegador descargue los archivos nuevos.
+2. Ejecuta `node herramientas/verificar.js`. Revisa la sintaxis, las preguntas, los enlaces entre archivos, los audios, el progreso guardado y las reglas de seguridad.
 
 ## Seguridad
 
