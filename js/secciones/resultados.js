@@ -32,7 +32,7 @@ function results() {
   const filters = [['all', 'Todas'], ['wrong', 'Solo falladas u omitidas'], ['right', 'Solo correctas']];
 
   return `<div class="card result-hero">
-      <div class="ring" style="--pc:${score}"><div class="ring-inner"><strong>${score}%</strong><small>${entry.correct} de ${entry.total}</small></div></div>
+      <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100" /><circle class="ring-value" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="${score} 100" /></svg><div class="ring-inner"><strong>${score}%</strong><small>${entry.correct} de ${entry.total}</small></div></div>
       <div><span class="tag ${pass ? 'good' : 'bad'}">${tag}</span><h1>${title}</h1>
         <p class="muted">${exam ? `Umbral: ${PASS_MARK}/40. ` : ''}${plural(misses, 'pregunta', 'preguntas')} a reforzar · Tiempo ${formatTime(entry.elapsed)}</p>
         <div class="row">${button('Repasar errores', 'errores')}${button('Volver a inicio', 'inicio', 'secondary')}</div></div>

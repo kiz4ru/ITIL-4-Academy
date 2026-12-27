@@ -2,10 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Solo se permiten archivos de esta misma web: ni código en línea, ni de terceros, ni conexiones externas. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Preparación Foundation · ITIL 4 Academy</title>
 <meta name="description" content="Guía de estudio y simulacros gratuitos de ITIL 4 Foundation en español. 420 preguntas con explicaciones y tres exámenes completos, sin registro.">
-<meta name="theme-color" content="#10141e">
+<meta name="theme-color" content="#0c0e15">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/estilos.css">
 <!-- «defer» descarga en paralelo sin bloquear la página y respeta este orden. -->
@@ -22,6 +25,7 @@
 <script defer src="js/estado.js"></script>
 <script defer src="js/componentes.js"></script>
 <script defer src="js/dialogos.js"></script>
+<script defer src="js/navegacion.js"></script>
 <script defer src="js/motor-test.js"></script>
 <script defer src="js/secciones/inicio.js"></script>
 <script defer src="js/secciones/simulacros.js"></script>
@@ -33,6 +37,8 @@
 <script defer src="js/secciones/estadisticas.js"></script>
 <script defer src="js/secciones/recursos.js"></script>
 <script defer src="js/secciones/guia.js"></script>
+<script defer src="datos/mapa.js"></script>
+<script defer src="js/secciones/mapa.js"></script>
 <script defer src="datos/audios.js"></script>
 <script defer src="js/secciones/audio.js"></script>
 <script defer src="js/app.js"></script>
@@ -43,33 +49,39 @@
 <header class="mast"><div><a class="brand" data-nav="inicio" href="#inicio"><span class="badge4">4</span><strong>ITIL 4 <em>Academy</em></strong></a>
 <nav id="nav" aria-label="Navegación principal">
 <button type="button" data-nav="inicio">Inicio</button>
+<button type="button" data-nav="mapa">Mapa mental</button>
 <button type="button" data-nav="simulacro">Simulacros</button>
 <button type="button" data-nav="temas">Entrenar</button>
-<button type="button" data-act="manual">Guía</button>
+<button type="button" data-nav="guia">Guía</button>
 <button type="button" data-nav="audio">Escuchar</button>
 <button type="button" data-nav="errores">Errores</button>
 <button type="button" data-nav="saved">Guardadas</button>
 <button type="button" data-nav="progreso">Estadísticas</button>
 <button type="button" data-nav="recursos">Recursos</button></nav>
 </div></header><main id="main" tabindex="-1"><noscript>Esta web necesita JavaScript para mostrar las preguntas y la guía.</noscript></main>
-<footer class="sitefoot">Preparación independiente para ITIL® 4 Foundation · Progreso guardado en este navegador</footer></div>
-<div id="toast" role="status"></div>
-<dialog id="modal" aria-labelledby="modalTitle">
-<form method="dialog"><div id="modalBody"></div><div class="modal-actions">
-<button value="cancel" class="btn secondary">Cancelar</button>
-<button value="confirm" class="btn primary" id="modalConfirm">Confirmar</button></div></form></dialog>
-
-<dialog id="book" aria-label="Guía de estudio">
-<header><b>Guía de estudio</b><div>
-<button type="button" class="btn secondary" id="printdoc">Imprimir guía</button>
-<button type="button" class="btn primary" id="closebook">Volver</button></div></header>
+<main id="book" tabindex="-1" hidden>
+<header><h1>Guía de estudio</h1><div>
+<button type="button" class="btn primary" id="closebook" hidden>Volver</button>
+<button type="button" class="btn secondary" id="tomap"><span>Ver en el mapa</span></button>
+<button type="button" class="btn secondary" id="printdoc"><span>Imprimir guía</span></button></div></header>
+<div id="reader">
+<aside id="contents" aria-label="Índice de la guía">
+<button type="button" id="toc-toggle" aria-expanded="false" aria-controls="toc-panel"></button>
+<div id="toc-panel"><input type="search" id="find" placeholder="Buscar en la guía…" aria-label="Buscar en la guía"><div id="hits" aria-live="polite"></div><div id="toc"></div></div></aside>
+<div id="page">
 <div id="player" role="group" aria-label="Lectura en voz alta" hidden>
 <button type="button" class="btn secondary" id="play-all">Escuchar capítulo</button>
 <button type="button" class="btn secondary" id="play-summary">Escuchar resumen</button>
 <label>Velocidad <select id="speed"><option value="0.8">0,8×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label>
 <span id="play-status" class="small muted"></span>
 <audio id="track" controls preload="none" aria-label="Grabación del capítulo" hidden></audio></div>
-<div id="reader">
-<aside id="contents"><input type="search" id="find" placeholder="Buscar en la guía…" aria-label="Buscar en la guía"><div id="hits" aria-live="polite"></div><div id="toc"></div></aside><div id="paper" tabindex="0"></div></div></dialog>
-
+<div id="paper" tabindex="-1"></div></div></div></main>
+<footer class="sitefoot">Preparación independiente para ITIL® 4 Foundation · Progreso guardado en este navegador</footer></div>
+<nav id="tabbar" aria-label="Secciones"></nav>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status"></div>
+<dialog id="modal" aria-labelledby="modalTitle">
+<form method="dialog"><div id="modalBody"></div><div class="modal-actions">
+<button value="cancel" class="btn secondary">Cancelar</button>
+<button value="confirm" class="btn primary" id="modalConfirm">Confirmar</button></div></form></dialog>
 </body></html>

@@ -7,7 +7,7 @@ function overviewCards(m) {
     ['check', 'Simulacros aprobados', `${m.passed} / ${m.exams.length}`, pct(m.passed, m.exams.length)]
   ];
   return cards.map(([name, label, value, n]) =>
-    `<div><div class="row small muted">${icon(name)}${label}</div><strong>${value}</strong>${bar(n, label)}</div>`).join('');
+    `<div class="stat"><div class="row small muted">${icon(name)}${label}</div><strong>${value}</strong>${bar(n, label)}</div>`).join('');
 }
 
 function shortcuts() {
@@ -29,18 +29,30 @@ function sessionFacts(session) {
   return answered + (session.deadline ? '<span>El tiempo sigue corriendo</span>' : '');
 }
 
+function studyCards() {
+  const read = data.read.length;
+  const cards = [
+    ['book', read ? 'Seguir con la guía' : 'Guía de estudio', read ? plural(read, 'capítulo leído', 'capítulos leídos') + ' de 22' : '22 capítulos con todo el temario', 'guia'],
+    ['map', 'Mapa mental', 'Una historia corta y 94 conceptos', 'mapa'],
+    ['headphones', 'Escuchar', 'El temario y el resumen en audio', 'audio']
+  ];
+  return cards.map(([name, title, text, act]) =>
+    `<button type="button" class="card study" data-act="${act}"><i>${icon(name)}</i><span><strong>${title}</strong><small>${text}</small></span>${icon('right')}</button>`).join('');
+}
+
 function dashboard() {
   const session = data.session;
-  return `<section class="summit"><canvas id="sky" width="1600" height="450" aria-hidden="true"></canvas>
-    <div class="intro"><div class="eyebrow">${session ? 'Sesión en curso' : 'Simulacro de examen'}</div>
-      <h1>${session ? escapeHtml(session.label) : 'ITIL 4 Foundation'}</h1>
-      <div class="facts">${sessionFacts(session)}</div>
-      <div class="row">${session ? button('Continuar sesión', 'resume') : button('Elegir simulacro', 'simulacro')}${button(icon('book') + 'Guía de estudio', 'manual', 'secondary')}</div>
-    </div></section>
-    <div class="section-title"><h2>Tu progreso</h2>${button(icon('chart') + 'Estadísticas', 'progreso', 'ghost')}</div>
-    <section class="overview card">${overviewCards(metrics())}</section>
+  return `<div class="bento"><section class="summit"><canvas id="sky" width="1600" height="450" aria-hidden="true"></canvas>
+      <div class="intro"><div class="eyebrow">${session ? 'Sesión en curso' : 'Simulacro de examen'}</div>
+        <h1>${session ? escapeHtml(session.label) : 'ITIL 4 Foundation'}</h1>
+        <div class="facts">${sessionFacts(session)}</div>
+        <div class="row">${session ? button('Continuar sesión', 'resume') : button('Elegir simulacro', 'simulacro')}</div>
+      </div></section>
+      <section class="overview card"><div class="overview-head"><h2>Tu progreso</h2>${button('Ver todo', 'progreso', 'ghost')}</div>${overviewCards(metrics())}</section></div>
     <div class="section-title"><h2>Práctica rápida</h2></div>
     <div class="shortcuts">${shortcuts()}</div>
+    <div class="section-title"><h2>Estudiar</h2></div>
+    <div class="studies">${studyCards()}</div>
     <div class="section-title"><h2>Rendimiento por tema</h2></div>
     <div class="card subjects">${topicRows()}</div>`;
 }

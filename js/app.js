@@ -2,8 +2,10 @@
 // Navegación, acciones de los botones, teclado y temporizador.
 const pages = {
   inicio: dashboard,
+  mapa: mapPage,
   simulacro: examSetup,
   temas: training,
+  guia: null, // Tiene su propio contenedor, #book.
   audio: audioPage,
   errores: errorPage,
   saved: savedPage,
@@ -13,24 +15,33 @@ const pages = {
   result: results
 };
 const pageTitles = {
-  inicio: 'Preparación Foundation', simulacro: 'Simulacros', temas: 'Entrenar', audio: 'Escuchar', errores: 'Errores',
+  inicio: 'Preparación Foundation', mapa: 'Mapa mental', simulacro: 'Simulacros', temas: 'Entrenar', guia: 'Guía', audio: 'Escuchar', errores: 'Errores',
   saved: 'Guardadas', progreso: 'Estadísticas', recursos: 'Recursos', quiz: 'Sesión activa', result: 'Resultado'
 };
 
-function render() {
-  const focused = document.activeElement?.closest?.('#main [data-act]')?.dataset.act;
-  const current = route === 'quiz' ? (data.session?.mode === 'exam' ? 'simulacro' : 'temas') : route;
-  document.querySelectorAll('#nav [data-nav]').forEach(item => {
-    const active = item.dataset.nav === current;
-    item.classList.toggle('active', active);
-    if (active) item.setAttribute('aria-current', 'page');
-    else item.removeAttribute('aria-current');
-  });
+let painted = false; // Indica si #main contiene ya una vista.
+
+// Alterna entre la guía y el resto de vistas. La que se oculta conserva su contenido.
+function showContainer() {
+  const guide = route === 'guia';
+  if (!guide && !book.hidden) stopAudio();
+  if (sheet.open) sheet.close();
+  document.body.dataset.route = route;
+  main.hidden = guide;
+  book.hidden = !guide;
   document.title = pageTitles[route] + ' · ITIL 4 Academy';
+  markNavigation();
+}
+
+function render() {
+  showContainer();
+  if (route === 'guia') return;
+  const focused = document.activeElement?.closest?.('#main [data-act]')?.dataset.act;
   const warning = storageWarn
     ? '<div class="notice">El navegador no permite guardar datos. Exporta el progreso antes de cerrar.</div>'
     : '';
   main.innerHTML = warning + pages[route]();
+  painted = true;
   if (route === 'inicio') landscape();
   // Al repintar se conserva el foco para quien usa teclado o lector de pantalla.
   if (focused) main.querySelector(`[data-act="${focused}"]`)?.focus({ preventScroll: true });
@@ -40,11 +51,13 @@ function render() {
 function canOpen(name) {
   if (!Object.hasOwn(pages, name)) return false;
   if (name === 'quiz') return !!data.session;
+  if (name === 'guia') return data.session?.mode !== 'exam';
   if (name === 'result') return !!result;
   return true;
 }
 
 function navigate(name) {
+  if (name === 'guia') return openBook();
   route = canOpen(name) ? name : 'inicio';
   if (location.hash.slice(1) !== route) location.hash = route;
   render();
@@ -54,8 +67,19 @@ function navigate(name) {
 
 window.addEventListener('hashchange', () => {
   const name = location.hash.slice(1) || 'inicio';
-  if (name !== route && canOpen(name)) navigate(name);
+  if (name === route || !canOpen(name)) return;
+  if (route === 'guia' && name === guideReturn?.route) returnFromGuide();
+  else navigate(name);
 });
+
+// Al volver atrás desde la guía se recupera la vista tal como estaba.
+function returnFromGuide() {
+  const { scroll } = guideReturn;
+  route = guideReturn.route;
+  showContainer();
+  window.scrollTo(0, scroll);
+  main.focus({ preventScroll: true });
+}
 
 function exportProgress() {
   const { history, attempts, errors, favorites } = data;
@@ -86,6 +110,11 @@ const actions = {
   'start-exam': () => start('exam', selectExam(), 'Simulacro aleatorio'),
   'start-all': () => start('practice', uniquePick(POOL, 20), 'Entrenamiento general'),
   'start-errors': () => start('review', shuffle(data.errors.map(id => byId[id])), 'Repaso de errores'),
+  menu: openMenu,
+  questions: openQuestions,
+  'map-tree': showMapTree,
+  'map-story': () => window.scrollTo(0, 0),
+  'map-reset': resetMap,
   export: exportProgress
 };
 const actionsWithValue = {
@@ -95,6 +124,8 @@ const actionsWithValue = {
   single: id => start('review', [byId[id]], 'Repaso individual'),
   fav: toggleFavorite,
   listen,
+  node: id => showNode(atlas[id]),
+  theory: openBook,
   history: id => {
     result = data.history.find(entry => entry.id === id);
     resultFilter = 'all';
@@ -135,6 +166,7 @@ function runQuizAction(name, value) {
   save();
   render();
   if (moved) window.scrollTo(0, 0);
+  if (name === 'check') $('.verdict')?.scrollIntoView({ block: 'nearest' });
 }
 
 document.addEventListener('click', event => {
@@ -145,7 +177,7 @@ document.addEventListener('click', event => {
   const name = split < 0 ? act : act.slice(0, split);
   const value = split < 0 ? undefined : act.slice(split + 1);
 
-  if (act === 'manual') return openBook();
+  if (act === 'guia') return openBook();
   if (name === 'read') return openBook(byId[value]?.chapter);
   if (Object.hasOwn(actions, act)) return actions[act]();
   if (Object.hasOwn(actionsWithValue, name)) return actionsWithValue[name](value);
@@ -166,7 +198,7 @@ document.addEventListener('change', event => {
 // Teclas A-D para responder durante una sesión.
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.altKey || event.metaKey || route !== 'quiz' || !data.session) return;
-  if (modal.open || $('#book').open || document.activeElement.matches('input,select,textarea')) return;
+  if (modal.open || sheet.open || document.activeElement.matches('input,select,textarea')) return;
   const position = ['a', 'b', 'c', 'd'].indexOf(event.key.toLowerCase());
   if (position < 0) return;
   const item = data.session.items[data.session.index];
@@ -198,11 +230,23 @@ if (data.session?.mode === 'exam' && secondsLeft(data.session) === 0) {
   finish(true);
 } else {
   const initial = location.hash.slice(1);
-  route = data.session ? 'quiz' : canOpen(initial) ? initial : 'inicio';
-  render();
+  if (initial === 'guia' && canOpen('guia')) {
+    openBook().then(() => { if (!painted && route !== 'guia') navigate('inicio'); });
+  } else {
+    route = data.session ? 'quiz' : canOpen(initial) ? initial : 'inicio';
+    render();
+  }
 }
+
+// Con la web abierta en dos pestañas, cada una recoge lo que guarda la otra en vez de sobrescribirlo.
+window.addEventListener('storage', event => {
+  if (event.key !== STORE && event.key !== null) return;
+  data = loadData();
+  if (canOpen(route)) render();
+  else navigate('inicio');
+});
 
 $('#skip').addEventListener('click', event => {
   event.preventDefault();
-  main.focus();
+  (route === 'guia' ? book : main).focus();
 });

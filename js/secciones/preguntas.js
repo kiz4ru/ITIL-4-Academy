@@ -50,23 +50,31 @@ function quiz() {
     : `<span class="timer" id="timer" role="timer" aria-label="Tiempo restante">${formatTime(secondsLeft(session))}</span>`;
   const feedback = checked
     ? `<p class="verdict" role="status"><span class="tag ${answer === q.correct ? 'good' : 'bad'}">${answer === q.correct ? 'Correcta' : 'Incorrecta'}</span></p>${explanation(q, item)}`
-    : practice ? `<div class="verdict">${button('Comprobar respuesta', 'check', 'primary', answer == null ? 'disabled' : '')}</div>` : '';
+    : '';
+  // En práctica, «Comprobar» es el botón principal hasta que se corrige la pregunta.
+  const pending = practice && !checked;
+  const advance = button(last ? 'Finalizar' : 'Siguiente', last ? 'finish' : 'next', pending ? 'secondary' : 'primary');
+  const check = pending ? button('Comprobar', 'check', 'primary', answer == null ? 'disabled' : '') : '';
+  const flagged = !!session.flags[q.id];
 
   return `<div class="exam-header">
-      <div><div class="eyebrow">${practice ? 'Entrenamiento' : 'Examen en curso'}</div><h1>${escapeHtml(session.label)}</h1></div>
-      <div class="row">${status}${button('Salir de la vista', 'leave', 'ghost')}</div>
+      ${button(icon('close') + '<span>Salir</span>', 'leave', 'ghost', 'aria-label="Salir y seguir más tarde"')}
+      <div class="exam-title"><h1>${escapeHtml(session.label)}</h1><p class="small muted">Pregunta ${session.index + 1} de ${session.items.length}</p></div>
+      ${status}
     </div>
     <div class="mini-progress">${bar(pct(answered, session.items.length), 'Preguntas respondidas')}</div>
     <div class="exam-layout">
       <div class="card question-card">
-        <div class="row between"><span class="tag">Pregunta ${session.index + 1} de ${session.items.length}</span>${favoriteButton(q)}<span class="small muted">${practice ? topics[q.topic] : q.style}</span></div>
+        <div class="question-tools"><span class="small muted">${practice ? topics[q.topic] : q.style}</span>
+          <div>${button(icon('flag') + (flagged ? 'Marcada' : 'Marcar'), 'flag', 'ghost', `aria-pressed="${flagged}" title="Marcar para revisar"`)}${favoriteButton(q)}</div></div>
         <h2>${escapeHtml(q.question)}</h2>
         ${statements(q)}
         <div class="options">${item.order.map((option, i) => optionButton(q, option, i, answer, checked)).join('')}</div>
         ${feedback}
         <div class="actions">
-          <div class="row">${button('Anterior', 'prev', 'secondary', session.index === 0 ? 'disabled' : '')}${button(session.flags[q.id] ? 'Quitar marca' : 'Marcar para revisar', 'flag', 'ghost')}</div>
-          ${button(last ? 'Finalizar' : 'Siguiente', last ? 'finish' : 'next')}
+          ${button(icon('left') + '<span>Anterior</span>', 'prev', 'secondary', `aria-label="Anterior" ${session.index === 0 ? 'disabled' : ''}`)}
+          ${button(icon('grid'), 'questions', 'secondary', 'aria-label="Ver todas las preguntas" aria-haspopup="dialog"')}
+          ${advance}${check}
         </div>
       </div>
       ${questionMap(session)}

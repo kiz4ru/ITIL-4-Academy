@@ -16,7 +16,7 @@ function examCard(n) {
 function examSetup() {
   return `${sessionBanner()}
     ${heading('Simulacro de examen', 'Mismo tiempo, número de preguntas, reparto por temas y nota de aprobado que en ITIL 4 Foundation.')}
-    <div class="metrics">
+    <div class="metrics compact">
       ${metric('Preguntas', '40', 'Una respuesta por pregunta')}
       ${metric('Tiempo', EXAM_MINUTES + ' min', 'Cuenta atrás real')}
       ${metric('Aprobado', '65%', PASS_MARK + ' respuestas correctas')}
